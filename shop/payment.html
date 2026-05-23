@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    window.onload = function () {
+      const order = JSON.parse(localStorage.getItem("fertilizerOrder"));
+      if (order) {
+        document.getElementById("qty").textContent = order.qty;
+        document.getElementById("price").textContent = "₹" + order.price;
+      }
+    }
+
+    function confirmPayment() {
+      const order = JSON.parse(localStorage.getItem("fertilizerOrder"));
+      const user = JSON.parse(localStorage.getItem("userDetails"));
+
+      if (!order || !user) {
+        alert("❌ Missing order or user details. Please sign up and try again.");
+        return;
+      }
+
+      const entry = {
+        name: user.name,
+        phone: user.phone,
+        email: user.email,
+        quantity: order.qty,
+        price: order.price,
+        timestamp: new Date().toLocaleString()
+      };
+
+      fetch("https://sheetdb.io/api/v1/2xeqmonv6ftgu", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: entry })
+      })
+      .then(res => {
+        if (res.ok) {
+          alert("✅ Order confirmed! Thank you for your purchase 🌿");
+          localStorage.removeItem("fertilizerOrder");
+          window.location.href = "receipt.html"; // Optional thank-you page
+        } else {
+          alert("❌ Submission error. Please try again.");
+        }
+      })
+      .catch(err => {
+        console.error("Error:", err);
+        alert("❌ Something went wrong. Please try again later.");
+      });
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <nav>
+      <h1>🌿 Waste to Fertilizer</h1>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../contributors/form.html">Sell Waste</a></li>
+        <li><a href="catalog.html">Buy Fertilizer</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h2>Confirm Your Fertilizer Purchase</h2>
+    <p>Review your order and complete payment 🌾</p>
+  </section>
+
+  <!-- Payment Confirmation Form -->
+  <form onsubmit="confirmPayment(); return false;">
+    <label>Quantity: <span id="qty"></span></label>
+    <label>Total Price: <span id="price"></span></label>
+    <button type="submit">Pay Now</button>
+  </form>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Waste to Fertilizer | Thank you for supporting a cleaner planet 🌍</p>
+  </footer>
+
+</body>
+</html>
